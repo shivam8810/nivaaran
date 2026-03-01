@@ -1,0 +1,177 @@
+// Civic Platform - Prisma Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CITIZEN
+  OFFICER
+  ADMIN
+}
+
+enum IssueStatus {
+  PENDING
+  UNDER_REVIEW
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+  DUPLICATE
+}
+
+enum IssueSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum NotificationType {
+  STATUS_CHANGE
+  COMMENT
+  ASSIGNMENT
+  VOTE
+  SYSTEM
+}
+
+model User {
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  phone       String?
+  password    String
+  role        Role     @default(CITIZEN)
+  avatar      String?
+  civicScore  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdIssues   Issue[]        @relation("CreatedBy")
+  assignedIssues  Issue[]        @relation("AssignedTo")
+  timeline        IssueTimeline[]
+  comments        Comment[]
+  votes           Vote[]
+  notifications   Notification[]
+  department      DepartmentOfficer[]
+}
+
+model Department {
+  id           String   @id @default(cuid())
+  name         String
+  jurisdiction String?
+  createdAt    DateTime @default(now())
+
+  issues   Issue[]
+  officers DepartmentOfficer[]
+}
+
+model DepartmentOfficer {
+  userId       String
+  departmentId String
+
+  user       User       @relation(fields: [userId], references: [id])
+  department Department @relation(fields: [departmentId], references: [id])
+
+  @@id([userId, departmentId])
+}
+
+model Issue {
+  id            String        @id @default(cuid())
+  title         String
+  description   String
+  category      String
+  subcategory   String?
+  severity      IssueSeverity @default(MEDIUM)
+  status        IssueStatus   @default(PENDING)
+  latitude      Float
+  longitude     Float
+  address       String?
+  priorityScore Float         @default(0)
+  aiCategory    String?
+  aiConfidence  Float?
+  isDuplicate   Boolean       @default(false)
+  duplicateOf   String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  createdById  String
+  assignedToId String?
+  departmentId String?
+
+  createdBy  User        @relation("CreatedBy", fields: [createdById], references: [id])
+  assignedTo User?       @relation("AssignedTo", fields: [assignedToId], references: [id])
+  department Department? @relation(fields: [departmentId], references: [id])
+
+  media     IssueMedia[]
+  timeline  IssueTimeline[]
+  comments  Comment[]
+  votes     Vote[]
+}
+
+model IssueMedia {
+  id        String   @id @default(cuid())
+  issueId   String
+  url       String
+  type      String   // image, video, document
+  filename  String?
+  size      Int?
+  createdAt DateTime @default(now())
+
+  issue Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+}
+
+model IssueTimeline {
+  id        String      @id @default(cuid())
+  issueId   String
+  status    IssueStatus
+  note      String?
+  officerId String?
+  timestamp DateTime    @default(now())
+
+  issue   Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  officer User? @relation(fields: [officerId], references: [id])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  issueId   String
+  userId    String
+  text      String
+  mediaUrl  String?
+  isInternal Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  issue Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+}
+
+model Vote {
+  id        String   @id @default(cuid())
+  issueId   String
+  userId    String
+  type      String   // upvote, confirm, helpful
+  createdAt DateTime @default(now())
+
+  issue Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@unique([issueId, userId, type])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  text      String
+  read      Boolean          @default(false)
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}

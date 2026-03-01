@@ -1,0 +1,280 @@
+// Nivaaran — Prisma Schema
+// PostgreSQL database schema for civic issue management
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum Role {
+  CITIZEN
+  OFFICER
+  ADMIN
+}
+
+enum IssueStatus {
+  OPEN
+  UNDER_REVIEW
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+  REJECTED
+  DUPLICATE
+}
+
+enum IssueSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IssueCategory {
+  ROADS
+  WATER
+  ELECTRICITY
+  WASTE
+  PARKS
+  SAFETY
+  DRAINAGE
+  BUILDINGS
+  TRANSPORT
+  ENVIRONMENT
+  OTHER
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  DOCUMENT
+}
+
+enum NotificationType {
+  STATUS_UPDATE
+  COMMENT
+  ASSIGNMENT
+  RESOLUTION
+  SYSTEM
+  VOTE
+}
+
+enum VoteType {
+  UPVOTE
+  CONFIRM
+  DUPLICATE
+}
+
+// ============================================================
+// MODELS
+// ============================================================
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  phone         String?
+  passwordHash  String
+  role          Role     @default(CITIZEN)
+  avatar        String?
+  civicScore    Int      @default(0)
+  isActive      Boolean  @default(true)
+  emailVerified Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime? // Soft delete for removed officers
+
+  // Relations
+  reportedIssues   Issue[]        @relation("ReportedIssues")
+  assignedIssues   Issue[]        @relation("AssignedIssues")
+  comments         Comment[]
+  votes            Vote[]
+  notifications    Notification[]
+  timelineEntries  IssueTimeline[]
+  department       Department?    @relation(fields: [departmentId], references: [id])
+  departmentId     String?
+  refreshTokens    RefreshToken[]
+  auditLogs        AuditLog[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("refresh_tokens")
+}
+
+model Department {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  description  String?
+  jurisdiction String?
+  email        String?
+  phone        String?
+  slaHours     Int      @default(72) // SLA target in hours
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  officers User[]
+  issues   Issue[]
+
+  @@map("departments")
+}
+
+model Issue {
+  id             String        @id @default(cuid())
+  title          String
+  description    String
+  category       IssueCategory
+  subcategory    String?
+  severity       IssueSeverity @default(MEDIUM)
+  status         IssueStatus   @default(OPEN)
+  latitude       Float?
+  longitude      Float?
+  address        String?
+  city           String?
+  priorityScore  Float         @default(0)
+  aiCategory     String?       // AI-suggested category
+  aiConfidence   Float?        // AI confidence score
+  isDuplicate    Boolean       @default(false)
+  duplicateOfId  String?
+  resolvedAt     DateTime?
+  resolutionNote String?
+  viewCount      Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  // Relations
+  createdBy    User   @relation("ReportedIssues", fields: [createdById], references: [id])
+  createdById  String
+  assignedTo   User?  @relation("AssignedIssues", fields: [assignedToId], references: [id])
+  assignedToId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  departmentId String?
+
+  media     IssueMedia[]
+  timeline  IssueTimeline[]
+  comments  Comment[]
+  votes     Vote[]
+
+  @@index([status])
+  @@index([category])
+  @@index([createdById])
+  @@index([assignedToId])
+  @@index([latitude, longitude])
+  @@index([priorityScore])
+  @@map("issues")
+}
+
+model IssueMedia {
+  id        String    @id @default(cuid())
+  issueId   String
+  issue     Issue     @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  url       String
+  key       String    // S3 object key
+  type      MediaType
+  mimeType  String?
+  sizeBytes Int?
+  createdAt DateTime  @default(now())
+
+  @@map("issue_media")
+}
+
+model IssueTimeline {
+  id         String      @id @default(cuid())
+  issueId    String
+  issue      Issue       @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  status     IssueStatus
+  note       String?
+  officerId  String?
+  officer    User?       @relation(fields: [officerId], references: [id])
+  isPublic   Boolean     @default(true)
+  timestamp  DateTime    @default(now())
+
+  @@map("issue_timeline")
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  issueId   String
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  text      String
+  mediaUrl  String?
+  isOfficer Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("comments")
+}
+
+model Vote {
+  id        String   @id @default(cuid())
+  issueId   String
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      VoteType
+  createdAt DateTime @default(now())
+
+  @@unique([issueId, userId])
+  @@map("votes")
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  text      String
+  link      String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  @@index([userId, read])
+  @@map("notifications")
+}
+
+model Analytics {
+  id         String   @id @default(cuid())
+  date       DateTime @default(now()) @db.Date
+  category   String
+  metric     String
+  value      Float
+  region     String?
+  createdAt  DateTime @default(now())
+
+  @@unique([date, category, metric, region])
+  @@map("analytics")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String   // "UPDATE_STATUS", "ASSIGN_ISSUE", "MARK_RESOLVED", etc.
+  entity    String   // "ISSUE", "OFFICER", etc.
+  entityId  String   // ID of the issue or officer
+  details   String   // JSON details of what changed
+  timestamp DateTime @default(now())
+
+  @@index([userId])
+  @@index([entityId])
+  @@map("audit_logs")
+}

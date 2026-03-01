@@ -1,0 +1,61 @@
+/* Fallback styles - load even when Next/Tailwind CSS fails. */
+html { scroll-behavior: smooth; box-sizing: border-box; }
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #fff;
+  color: #0f172a;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: #1a205a; text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { cursor: pointer; font-family: inherit; }
+
+/* Logo - no checkerboard */
+[class*="Logo"] { background: #fff !important; }
+img[alt="Nivaaran Logo"] { background: #fff !important; }
+
+/* Homepage structure */
+header { padding: 1.25rem 2rem !important; display: flex !important; align-items: center !important; justify-content: space-between !important; border-bottom: 1px solid #f1f5f9 !important; background: #fff !important; }
+main { flex: 1 !important; display: flex !important; flex-direction: column !important; align-items: center !important; padding: 96px 16px 80px !important; width: 100% !important; background: #fff !important; }
+main > div { max-width: 56rem !important; width: 100% !important; text-align: center !important; }
+
+/* Headings and text - prevent clipping */
+h1 { font-size: clamp(1.75rem, 4vw, 3rem) !important; font-weight: 800 !important; margin-bottom: 1.5rem !important; color: #0f172a !important; line-height: 1.2 !important; }
+main p { font-size: 1.25rem !important; color: #64748b !important; max-width: 42rem !important; margin-left: auto !important; margin-right: auto !important; line-height: 1.625 !important; }
+
+/* Buttons and links as buttons */
+a[href="/citizen"] { padding: 0.625rem 1.5rem; background: #1a205a; color: #fff; border-radius: 9999px; font-weight: 600; display: inline-block; }
+a[href="/citizen/report"] { padding: 1rem 2rem; background: #f97316; color: #fff; border-radius: 9999px; font-weight: 700; display: inline-block; margin: 0 0.5rem; }
+a[href="/public-portal"] { padding: 1rem 2rem; background: rgba(255,255,255,0.9); color: #1a205a; border: 1px solid #e2e8f0; border-radius: 9999px; font-weight: 700; display: inline-block; margin: 0 0.5rem; }
+
+/* Layout helpers */
+.min-h-screen { min-height: 100vh !important; }
+.flex { display: flex !important; }
+.items-center { align-items: center !important; }
+.justify-center { justify-content: center !important; }
+.justify-between { justify-content: space-between !important; }
+.flex-col { flex-direction: column !important; }
+.w-full { width: 100% !important; }
+.max-w-4xl { max-width: 56rem !important; }
+.text-center { text-align: center !important; }
+.gap-4 { gap: 1rem !important; }
+.p-4 { padding: 1rem !important; }
+.p-8 { padding: 2rem !important; }
+.rounded-full { border-radius: 9999px !important; }
+.rounded-lg { border-radius: 0.5rem !important; }
+.border-b { border-bottom: 1px solid #e2e8f0 !important; }
+.text-slate-500 { color: #64748b !important; }
+.text-slate-900 { color: #0f172a !important; }
+.font-bold { font-weight: 700 !important; }
+.font-semibold { font-weight: 600 !important; }
+.text-lg { font-size: 1.125rem !important; }
+.text-sm { font-size: 0.875rem !important; }
+.mb-6 { margin-bottom: 1.5rem !important; }
+.mb-8 { margin-bottom: 2rem !important; }
+.mb-10 { margin-bottom: 2.5rem !important; }
+.mt-6 { margin-top: 1.5rem !important; }
+.mx-auto { margin-left: auto !important; margin-right: auto !important; }

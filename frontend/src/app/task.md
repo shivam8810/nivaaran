@@ -1,0 +1,26 @@
+# Task: Nivaaran Rebranding and Functional Polish
+
+- [x] Analyze current errors <!-- id: 0 -->
+- [x] Fix identified errors <!-- id: 4 -->
+- [x] Verify and run the application <!-- id: 8 -->
+- [x] Rebrand to Nivaaran and Update Logo <!-- id: 14 -->
+- [x] Clean Up Demo Data <!-- id: 19 -->
+- [x] Project Exploration and Docker Setup
+    - [x] Read `docker-compose.yml` and related Dockerfiles
+    - [x] Verify `.env` configuration
+- [/] Docker Implementation
+    - [/] Build and start containers
+    - [ ] Troubleshoot build issues
+    - [ ] Verify functionality within Docker
+- [x] Fix Media Display Issue <!-- id: 30 -->
+    - [x] Debug media URL generation <!-- id: 31 -->
+    - [x] Verify image rendering in frontend <!-- id: 32 -->
+- [x] Twitter-like Redesign of Issue Detail <!-- id: 33 -->
+    - [x] Redesign citizen issue detail page <!-- id: 34 -->
+    - [x] Sync/optimize public issue detail page <!-- id: 35 -->
+- [x] Ensure Full Responsiveness <!-- id: 23 -->
+    - [x] Audit all pages for mobile compatibility <!-- id: 24 -->
+    - [x] Fix Authority Dashboard sidebar overlap <!-- id: 25 -->
+    - [x] Refactor Landing Page for mobile <!-- id: 36 -->
+- [x] Set MinIO Bucket Policy to Public-Read <!-- id: 37 -->
+- [x] Implement Twitter-like Feed on Citizen Home <!-- id: 38 -->
